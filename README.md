@@ -2,7 +2,7 @@
 
 A full-stack web app for building vocabulary. Admins (teachers) manage the shared dictionary and categories; users (students) browse words, build personal word lists, track what they are learning or have mastered, and take quizzes.
 
-**Live URL:** https://your-app.vercel.app  
+**Live URL:** https://vocabulary-builder-amber.vercel.app  
 **Roles:** `admin` and `user`
 
 ## Features
@@ -45,7 +45,7 @@ erDiagram
 1. Push to GitHub and import the repo in Vercel.
 2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as Environment Variables.
 3. `vercel.json` rewrites all routes to `index.html` so page refreshes work.
-4. In Supabase, Authentication > URL Configuration: set Site URL to your Vercel URL and add `https://your-app.vercel.app/**` to Redirect URLs.
+4. In Supabase, Authentication > URL Configuration: set Site URL to your Vercel URL and add `https://vocabulary-builder-amber.vercel.app/**` to Redirect URLs.
 
 ## Migrating from the old Express version
 The earlier Node/Express + `db.json` backend is replaced by Supabase. Move it to a `legacy/` folder or a separate branch; do not commit `.env` files.
