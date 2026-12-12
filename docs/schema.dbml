@@ -1,0 +1,18 @@
+// Paste into https://dbdiagram.io to get a Crow's Foot ERD, then export at high resolution.
+Table profiles { id uuid [pk] full_name text [not null] email text [unique, not null] role text [not null, note: "admin | user"] created_at timestamptz }
+Table categories { id uuid [pk] name text [unique, not null] description text }
+Table words { id uuid [pk] word text [unique, not null] definition text [not null] part_of_speech text [not null] example_sentence text difficulty text [not null] category_id uuid [not null] created_by uuid created_at timestamptz }
+Table word_lists { id uuid [pk] owner_id uuid [not null] title text [not null] description text created_at timestamptz }
+Table word_list_items { list_id uuid [pk] word_id uuid [pk] added_at timestamptz }
+Table study_progress { id uuid [pk] user_id uuid [not null] word_id uuid [not null] status text [not null] last_reviewed timestamptz }
+Table quiz_attempts { id uuid [pk] user_id uuid [not null] list_id uuid score int [not null] total int [not null] taken_at timestamptz }
+
+Ref: words.category_id > categories.id
+Ref: words.created_by > profiles.id
+Ref: word_lists.owner_id > profiles.id
+Ref: word_list_items.list_id > word_lists.id
+Ref: word_list_items.word_id > words.id
+Ref: study_progress.user_id > profiles.id
+Ref: study_progress.word_id > words.id
+Ref: quiz_attempts.user_id > profiles.id
+Ref: quiz_attempts.list_id > word_lists.id

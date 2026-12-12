@@ -1,0 +1,59 @@
+import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './auth';
+import { configured } from './lib/supabase';
+import Crud from './components/Crud';
+import WordActions from './components/WordActions';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import ListDetail from './pages/ListDetail';
+import Quiz from './pages/Quiz';
+import * as cfg from './config';
+
+function Guard({ role, children }) {
+  const { isAdmin } = useAuth();
+  const allowed = role === 'admin' ? isAdmin : !isAdmin;
+  return allowed ? children : <Navigate to="/dashboard" replace />;
+}
+
+export default function App() {
+  const { user, profile, profileError, isAdmin, loading, signOut } = useAuth();
+
+  if (!configured) return <div className="auth"><p className="err">Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. See README.md.</p></div>;
+  if (loading) return <p className="center">Loading…</p>;
+  if (!user) return <Login />;
+  if (!profile) return (
+    <div className="auth">
+      <p className="err">{profileError || 'Could not load your profile.'}</p>
+      <button className="ghost" onClick={signOut}>Log out</button>
+    </div>
+  );
+
+  const links = isAdmin
+    ? [['dashboard', 'Dashboard'], ['words', 'Words'], ['categories', 'Categories'], ['results', 'Quiz Results']]
+    : [['dashboard', 'Dashboard'], ['words', 'Words'], ['lists', 'My Lists'], ['progress', 'My Progress'],
+       ['quiz', 'Quiz'], ['results', 'Quiz Results']];
+
+  return (
+    <>
+      <header>
+        <b>Vocabulary Builder</b>
+        <span>{profile.full_name} · {profile.role}</span>
+        <button className="ghost" onClick={signOut}>Log out</button>
+      </header>
+      <nav>{links.map(([to, label]) => <NavLink key={to} to={`/${to}`}>{label}</NavLink>)}</nav>
+      <main>
+        <Routes>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/words" element={<Crud cfg={cfg.words} extra={isAdmin ? null : (r) => <WordActions word={r} />} />} />
+          <Route path="/categories" element={<Guard role="admin"><Crud cfg={cfg.categories} /></Guard>} />
+          <Route path="/lists" element={<Guard role="user"><Crud cfg={cfg.lists} /></Guard>} />
+          <Route path="/lists/:id" element={<Guard role="user"><ListDetail /></Guard>} />
+          <Route path="/progress" element={<Guard role="user"><Crud cfg={cfg.progress} /></Guard>} />
+          <Route path="/quiz" element={<Guard role="user"><Quiz /></Guard>} />
+          <Route path="/results" element={<Crud cfg={cfg.attempts} />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
