@@ -10,6 +10,7 @@ export default function Crud({ cfg, extra }) {
   const { user, isAdmin } = useAuth();
   const write = cfg.write || 'admin';
   const canWrite = write === 'any' || (write === 'admin' && isAdmin);
+  const canDelete = canWrite || (cfg.delete === 'admin' && isAdmin);
 
   const [rows, setRows] = useState([]);
   const [refs, setRefs] = useState({});
@@ -108,7 +109,7 @@ export default function Crud({ cfg, extra }) {
     return <input type={f.type || 'text'} value={v} onChange={(e) => set(f.name, e.target.value)} />;
   }
 
-  const showActions = canWrite || extra;
+  const showActions = canWrite || canDelete || extra;
   return (
     <section>
       <h2>{cfg.title}</h2>
@@ -150,9 +151,8 @@ export default function Crud({ cfg, extra }) {
                 {cfg.columns.map((c) => <td key={c.label} className={c.wrap ? 'wrap' : ''}>{c.render ? c.render(r) : pretty(r[c.key])}</td>)}
                 {showActions && <td className="act">
                   {extra && extra(r, load)}
-                  {canWrite && <>
-                    <button className="ghost" onClick={() => openForm(r)}>Edit</button>{' '}
-                    <button className="ghost danger" onClick={() => remove(r)}>Delete</button></>}
+                  {canWrite && <button className="ghost" onClick={() => openForm(r)}>Edit</button>}
+                  {canDelete && <>{' '}<button className="ghost danger" onClick={() => remove(r)}>{cfg.deleteLabel || 'Delete'}</button></>}
                 </td>}
               </tr>))}
           </tbody>

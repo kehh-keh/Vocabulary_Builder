@@ -29,18 +29,26 @@ export default function App() {
   );
 
   const links = isAdmin
-    ? [['dashboard', 'Dashboard'], ['words', 'Words'], ['categories', 'Categories'], ['results', 'Quiz Results']]
-    : [['dashboard', 'Dashboard'], ['words', 'Words'], ['lists', 'My Lists'], ['progress', 'My Progress'],
-       ['quiz', 'Quiz'], ['results', 'Quiz Results']];
+    ? [['dashboard', 'Dashboard', '📊'], ['words', 'Words', '📚'], ['categories', 'Categories', '🗂️'], ['results', 'Quiz Results', '🏆']]
+    : [['dashboard', 'Dashboard', '📊'], ['words', 'Words', '📚'], ['lists', 'My Lists', '📝'], ['progress', 'My Progress', '📈'],
+       ['quiz', 'Quiz', '🎮'], ['results', 'Quiz Results', '🏆']];
+
+  const initial = (profile.full_name || 'U').trim()[0].toUpperCase();
 
   return (
     <>
       <header>
-        <b>Vocabulary Builder</b>
-        <span>{profile.full_name} · {profile.role}</span>
+        <div className="brand">
+          <span className="brand-icon" aria-hidden="true">✨</span>
+          <b>Vocabulary Builder</b>
+        </div>
+        <span className="user-pill">
+          <span className="avatar" aria-hidden="true">{initial}</span>
+          {profile.full_name} · {profile.role}
+        </span>
         <button className="ghost" onClick={signOut}>Log out</button>
       </header>
-      <nav>{links.map(([to, label]) => <NavLink key={to} to={`/${to}`}>{label}</NavLink>)}</nav>
+      <nav>{links.map(([to, label, icon]) => <NavLink key={to} to={`/${to}`}><span aria-hidden="true">{icon}</span>{label}</NavLink>)}</nav>
       <main>
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />

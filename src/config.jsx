@@ -26,8 +26,9 @@ export const words = {
     { name: 'category_id', label: 'Category', ref: { table: 'categories', select: 'id,name', label: (o) => o.name } },
   ],
   columns: [
-    { label: 'Word', key: 'word' }, { label: 'Type', key: 'part_of_speech' },
-    { label: 'Difficulty', key: 'difficulty' },
+    { label: 'Word', render: (r) => <strong>{r.word}</strong> },
+    { label: 'Type', render: (r) => <span className="badge pos">{r.part_of_speech}</span> },
+    { label: 'Difficulty', render: (r) => <span className={`badge ${r.difficulty}`}>{r.difficulty}</span> },
     { label: 'Category', render: (r) => r.categories?.name },
     { label: 'Definition', key: 'definition', wrap: true },
     { label: 'Example', key: 'example_sentence', wrap: true },
@@ -66,9 +67,9 @@ export const progress = {
   insertExtra: (user) => ({ user_id: user.id }),
   filters: [{ name: 'status', label: 'Status', options: ['new', 'learning', 'mastered'] }],
   columns: [
-    { label: 'Word', render: (r) => r.words?.word },
+    { label: 'Word', render: (r) => <strong>{r.words?.word}</strong> },
     { label: 'Definition', render: (r) => r.words?.definition, wrap: true },
-    { label: 'Status', key: 'status' },
+    { label: 'Status', render: (r) => <span className={`badge ${r.status}`}>{r.status}</span> },
     { label: 'Last reviewed', render: (r) => date(r.last_reviewed) },
   ],
   fields: [
@@ -79,12 +80,15 @@ export const progress = {
 
 export const attempts = {
   table: 'quiz_attempts', title: 'Quiz Results', order: ['taken_at', false],
-  select: '*, profiles(full_name), word_lists(title)', clientSearch: true, write: 'none',
+  select: '*, profiles(full_name), word_lists(title)', clientSearch: true, write: 'none', delete: 'admin', deleteLabel: 'Remove',
   columns: [
     { label: 'Student', render: (r) => r.profiles?.full_name },
     { label: 'List', render: (r) => r.word_lists?.title || 'All words' },
     { label: 'Score', render: (r) => `${r.score} / ${r.total}` },
-    { label: 'Percent', render: (r) => `${Math.round((r.score * 100) / r.total)}%` },
+    { label: 'Percent', render: (r) => {
+      const pct = Math.round((r.score * 100) / r.total);
+      return <span className={`badge ${pct >= 80 ? 'mastered' : pct >= 50 ? 'learning' : 'hard'}`}>{pct}%</span>;
+    } },
     { label: 'Date', render: (r) => date(r.taken_at) },
   ],
   fields: [],

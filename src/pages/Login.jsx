@@ -26,7 +26,11 @@ export default function Login() {
 
   return (
     <div className="auth">
-      <h1>Vocabulary Builder</h1>
+      <div className="auth-head">
+        <div className="auth-logo" aria-hidden="true">✨</div>
+        <h1>Vocabulary Builder</h1>
+        <p className="auth-sub">Learn new words, build lists, and challenge yourself.</p>
+      </div>
       <form className="card" onSubmit={submit}>
         {mode === 'register' && <input placeholder="Full name" value={f.name} onChange={set('name')} required />}
         <input type="email" placeholder="Email" value={f.email} onChange={set('email')} required />
