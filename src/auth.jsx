@@ -17,7 +17,11 @@ export function AuthProvider({ children }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
-      if (!s) { setProfile(null); setLoading(false); }
+      if (!s) {
+        setProfile(null);
+        setProfileError('');
+        setLoading(false);
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -26,6 +30,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!uid) return;
     setLoading(true);
+    setProfileError('');
     supabase.from('profiles').select('*').eq('id', uid).maybeSingle()
       .then(({ data, error }) => {
         setProfile(data);

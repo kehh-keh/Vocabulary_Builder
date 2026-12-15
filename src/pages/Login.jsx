@@ -33,16 +33,24 @@ export default function Login({ mode = 'login' }) {
     setMsg('');
     setOkMsg('');
 
+    const email = f.email.trim();
+
     try {
-      if (remember && f.email) localStorage.setItem(REMEMBER_KEY, f.email);
+      if (remember && email) localStorage.setItem(REMEMBER_KEY, email);
       else localStorage.removeItem(REMEMBER_KEY);
     } catch {
       // Ignore storage restriction
     }
 
     if (mode === 'login') {
-      const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password });
-      if (error) setMsg(error.message);
+      const { error } = await supabase.auth.signInWithPassword({ email, password: f.password });
+      if (error) {
+        setMsg(
+          error.message === 'Invalid login credentials'
+            ? 'Invalid login credentials. Check your email/password or make sure this account is registered & confirmed.'
+            : error.message
+        );
+      }
     } else {
       if (!f.name.trim()) {
         setMsg('Please enter your full name.');
@@ -50,7 +58,7 @@ export default function Login({ mode = 'login' }) {
         return;
       }
       const { data, error } = await supabase.auth.signUp({
-        email: f.email,
+        email,
         password: f.password,
         options: {
           data: { full_name: f.name.trim() },
@@ -58,7 +66,11 @@ export default function Login({ mode = 'login' }) {
         },
       });
       if (error) setMsg(error.message);
-      else if (!data.session) setOkMsg('Account created. Check your email to confirm, then log in.');
+      else if (data?.user?.identities?.length === 0) {
+        setMsg('This email is already registered. Please log in instead.');
+      } else if (!data.session) {
+        setOkMsg('Account created. Check your email to confirm, then log in.');
+      }
     }
     setBusy(false);
   }
@@ -100,7 +112,7 @@ export default function Login({ mode = 'login' }) {
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               </span>
-              <input id="auth-email" type="email" placeholder="you@example.com" value={f.email} onChange={set('email')} required />
+              <input id="auth-email" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onChange={set('email')} required />
             </div>
           </div>
 
@@ -116,6 +128,7 @@ export default function Login({ mode = 'login' }) {
               <input
                 id="auth-password"
                 type={showPw ? 'text' : 'password'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 placeholder="Your password (min. 6 characters)"
                 minLength={6}
                 value={f.password}
