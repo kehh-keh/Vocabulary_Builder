@@ -1,22 +1,51 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
+const REMEMBER_KEY = 'vb_remember_email';
+
+function loadRememberedEmail() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
 export default function Login() {
+  const initialEmail = loadRememberedEmail();
   const [mode, setMode] = useState('login');
-  const [f, setF] = useState({ name: '', email: '', password: '' });
+  const [f, setF] = useState({ name: '', email: initialEmail, password: '' });
+  const [remember, setRemember] = useState(Boolean(initialEmail));
+  const [showPw, setShowPw] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setMsg('');
+    e.preventDefault();
+    setBusy(true);
+    setMsg('');
+
+    try {
+      if (remember && f.email) localStorage.setItem(REMEMBER_KEY, f.email);
+      else localStorage.removeItem(REMEMBER_KEY);
+    } catch {
+      // Ignore storage restriction
+    }
+
     if (mode === 'login') {
       const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password });
       if (error) setMsg(error.message);
     } else {
-      if (!f.name.trim()) { setMsg('Please enter your full name.'); setBusy(false); return; }
+      if (!f.name.trim()) {
+        setMsg('Please enter your full name.');
+        setBusy(false);
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
-        email: f.email, password: f.password, options: { data: { full_name: f.name.trim() } },
+        email: f.email,
+        password: f.password,
+        options: { data: { full_name: f.name.trim() } },
       });
       if (error) setMsg(error.message);
       else if (!data.session) setMsg('Account created. Check your email to confirm, then log in.');
@@ -24,23 +53,105 @@ export default function Login() {
     setBusy(false);
   }
 
+  const toggleMode = () => {
+    setMode(mode === 'login' ? 'register' : 'login');
+    setMsg('');
+  };
+
   return (
-    <div className="auth">
+    <section className="auth-panel">
       <div className="auth-head">
-        <div className="auth-logo" aria-hidden="true">✨</div>
         <h1>Vocabulary Builder</h1>
-        <p className="auth-sub">Learn new words, build lists, and challenge yourself.</p>
       </div>
-      <form className="card" onSubmit={submit}>
-        {mode === 'register' && <input placeholder="Full name" value={f.name} onChange={set('name')} required />}
-        <input type="email" placeholder="Email" value={f.email} onChange={set('email')} required />
-        <input type="password" placeholder="Password (min. 6 characters)" minLength={6} value={f.password} onChange={set('password')} required />
-        <button className="btn" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}</button>
-        <button type="button" className="ghost" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setMsg(''); }}>
-          {mode === 'login' ? 'Create a new account' : 'I already have an account'}
-        </button>
-        {msg && <p className="err">{msg}</p>}
-      </form>
-    </div>
+
+      <div className="auth-card">
+        <h2>{mode === 'login' ? 'Welcome Back!' : 'Create Account'}</h2>
+        <p className="auth-card-sub">
+          {mode === 'login' ? 'Log in to continue your vocabulary journey.' : 'Sign up to start building your vocabulary.'}
+        </p>
+
+        <form className="auth-form" onSubmit={submit}>
+          {mode === 'register' && (
+            <div className="auth-field">
+              <label htmlFor="auth-name">Full Name</label>
+              <div className="input-icon-wrap">
+                <span className="input-icon-left" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <input id="auth-name" placeholder="Your full name" value={f.name} onChange={set('name')} required />
+              </div>
+            </div>
+          )}
+
+          <div className="auth-field">
+            <label htmlFor="auth-email">Email</label>
+            <div className="input-icon-wrap">
+              <span className="input-icon-left" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <input id="auth-email" type="email" placeholder="you@example.com" value={f.email} onChange={set('email')} required />
+            </div>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="auth-password">Password</label>
+            <div className="input-icon-wrap has-right">
+              <span className="input-icon-left" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input
+                id="auth-password"
+                type={showPw ? 'text' : 'password'}
+                placeholder="Your password (min. 6 characters)"
+                minLength={6}
+                value={f.password}
+                onChange={set('password')}
+                required
+              />
+              <button
+                type="button"
+                className="input-eye-btn"
+                onClick={() => setShowPw((v) => !v)}
+                aria-label={showPw ? 'Hide password' : 'Show password'}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {mode === 'login' && (
+            <label className="auth-remember">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              <span>Remember me</span>
+            </label>
+          )}
+
+          <button className="btn auth-submit" disabled={busy}>
+            {busy ? 'Please wait…' : mode === 'login' ? '→ Login' : '→ Create account'}
+          </button>
+
+          {msg && <p className="err" style={{ margin: '4px 0 0' }}>{msg}</p>}
+        </form>
+
+        <p className="auth-switch">
+          {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}
+          <button type="button" onClick={toggleMode}>
+            {mode === 'login' ? 'Sign Up' : 'Log in'}
+          </button>
+        </p>
+      </div>
+    </section>
   );
 }
