@@ -79,11 +79,11 @@ export const progress = {
 };
 
 export const attempts = {
-  table: 'quiz_attempts', title: 'Quiz Results', order: ['taken_at', false],
-  select: '*, profiles(full_name), word_lists(title)', clientSearch: true, write: 'none', delete: 'admin', deleteLabel: 'Remove',
+  table: 'quiz_results', deleteTable: 'quiz_attempts', title: 'Quiz Results', order: ['taken_at', false],
+  clientSearch: true, write: 'none', delete: 'admin', deleteLabel: 'Remove',
   columns: [
-    { label: 'Student', render: (r) => r.profiles?.full_name },
-    { label: 'List', render: (r) => r.word_lists?.title || 'All words' },
+    { label: 'Student', render: (r) => r.student_name },
+    { label: 'List', render: (r) => r.list_title || 'All words' },
     { label: 'Score', render: (r) => `${r.score} / ${r.total}` },
     { label: 'Percent', render: (r) => {
       const pct = Math.round((r.score * 100) / r.total);

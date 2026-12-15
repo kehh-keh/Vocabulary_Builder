@@ -8,7 +8,7 @@
 
 -- 0. RESET (makes this script re-runnable) -------------------
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-DROP VIEW IF EXISTS public.my_stats, public.category_word_counts, public.dashboard_summary CASCADE;
+DROP VIEW IF EXISTS public.quiz_results, public.my_stats, public.category_word_counts, public.dashboard_summary CASCADE;
 DROP TABLE IF EXISTS public.quiz_attempts, public.study_progress, public.word_list_items,
   public.word_lists, public.words, public.categories, public.profiles CASCADE;
 DROP FUNCTION IF EXISTS public.handle_new_user(), public.touch_progress(), public.is_admin() CASCADE;
@@ -132,6 +132,21 @@ SELECT
   (SELECT COUNT(*) FROM quiz_attempts WHERE user_id = auth.uid()) AS quizzes_taken,
   (SELECT COALESCE(ROUND(AVG(score * 100.0 / total)), 0) FROM quiz_attempts WHERE user_id = auth.uid()) AS avg_score;
 
+-- Shared quiz results view (runs as owner so both admins and students see all quiz results without exposing emails)
+CREATE OR REPLACE VIEW public.quiz_results AS
+SELECT
+  qa.id,
+  qa.user_id,
+  qa.list_id,
+  qa.score,
+  qa.total,
+  qa.taken_at,
+  p.full_name AS student_name,
+  wl.title AS list_title
+FROM public.quiz_attempts qa
+LEFT JOIN public.profiles p ON p.id = qa.user_id
+LEFT JOIN public.word_lists wl ON wl.id = qa.list_id;
+
 -- 4. ROW LEVEL SECURITY --------------------------------------
 ALTER TABLE public.profiles        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories      ENABLE ROW LEVEL SECURITY;
@@ -215,6 +230,8 @@ SELECT v.w, v.d, v.p, v.e, v.df, c.id FROM (VALUES
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+REVOKE ALL ON public.quiz_results FROM anon;
+GRANT SELECT ON public.quiz_results TO authenticated;
 
 -- 6. MAKE YOURSELF ADMIN (after you register in the app) ------
 -- Remove the two dashes below, put your email, then run ONLY this line:

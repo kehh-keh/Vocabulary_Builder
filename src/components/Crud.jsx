@@ -88,7 +88,7 @@ export default function Crud({ cfg, extra }) {
 
   async function remove(row) {
     if (!window.confirm('Delete this record? This cannot be undone.')) return;
-    const { error: err } = await supabase.from(cfg.table).delete().eq('id', row.id);
+    const { error: err } = await supabase.from(cfg.deleteTable || cfg.table).delete().eq('id', row.id);
     if (err) setError(err.code === '23503' ? 'Cannot delete: this record is still used by other records.' : err.message);
     else { setOk('Deleted.'); load(); }
   }
