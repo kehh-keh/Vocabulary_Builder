@@ -83,7 +83,7 @@ export default function Dashboard() {
               const pct = Math.round((a.score * 100) / a.total);
               return (
                 <tr key={a.id}>
-                  <td>{a.taken_at.slice(0, 10)}</td>
+                  <td>{a.taken_at ? String(a.taken_at).slice(0, 10) : '—'}</td>
                   <td>{a.score} / {a.total}</td>
                   <td><span className={`badge ${pct >= 80 ? 'mastered' : pct >= 50 ? 'learning' : 'hard'}`}>{pct}%</span></td>
                 </tr>

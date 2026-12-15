@@ -778,6 +778,30 @@ td.wrap {
   padding: 11px 18px;
 }
 
+.auth-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--mu);
+}
+
+.auth-switch a,
+.auth-switch button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ac);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.auth-switch a:hover,
+.auth-switch button:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 860px) {
   .auth-panel {
     padding: 24px 16px 40px;
@@ -802,7 +826,8 @@ form .err,
   margin: 0 0 14px;
 }
 
-section > .ok {
+section > .ok,
+form .ok {
   background: var(--ok-bg);
   border: 1px solid var(--ok-bd);
   border-radius: 12px;

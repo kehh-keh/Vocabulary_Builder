@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
 const REMEMBER_KEY = 'vb_remember_email';
@@ -11,20 +12,26 @@ function loadRememberedEmail() {
   }
 }
 
-export default function Login() {
+export default function Login({ mode = 'login' }) {
   const initialEmail = loadRememberedEmail();
-  const [mode, setMode] = useState('login');
   const [f, setF] = useState({ name: '', email: initialEmail, password: '' });
   const [remember, setRemember] = useState(Boolean(initialEmail));
   const [showPw, setShowPw] = useState(false);
   const [msg, setMsg] = useState('');
+  const [okMsg, setOkMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  useEffect(() => {
+    setMsg('');
+    setOkMsg('');
+  }, [mode]);
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setMsg('');
+    setOkMsg('');
 
     try {
       if (remember && f.email) localStorage.setItem(REMEMBER_KEY, f.email);
@@ -45,18 +52,16 @@ export default function Login() {
       const { data, error } = await supabase.auth.signUp({
         email: f.email,
         password: f.password,
-        options: { data: { full_name: f.name.trim() } },
+        options: {
+          data: { full_name: f.name.trim() },
+          emailRedirectTo: `${window.location.origin}/login`,
+        },
       });
       if (error) setMsg(error.message);
-      else if (!data.session) setMsg('Account created. Check your email to confirm, then log in.');
+      else if (!data.session) setOkMsg('Account created. Check your email to confirm, then log in.');
     }
     setBusy(false);
   }
-
-  const toggleMode = () => {
-    setMode(mode === 'login' ? 'register' : 'login');
-    setMsg('');
-  };
 
   return (
     <section className="auth-panel">
@@ -143,13 +148,14 @@ export default function Login() {
           </button>
 
           {msg && <p className="err" style={{ margin: '4px 0 0' }}>{msg}</p>}
+          {okMsg && <p className="ok" style={{ margin: '4px 0 0' }}>{okMsg}</p>}
         </form>
 
         <p className="auth-switch">
-          {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}
-          <button type="button" onClick={toggleMode}>
+          {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
+          <Link to={mode === 'login' ? '/signup' : '/login'}>
             {mode === 'login' ? 'Sign Up' : 'Log in'}
-          </button>
+          </Link>
         </p>
       </div>
     </section>

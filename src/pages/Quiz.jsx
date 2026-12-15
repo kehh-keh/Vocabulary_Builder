@@ -456,7 +456,7 @@ export default function Quiz() {
             : '';
           return (
             <button
-              key={o}
+              key={`${idx}-${o}`}
               disabled={Boolean(picked) || isEliminated}
               onClick={() => recordAnswer(o)}
               className={`opt ${stateClass} ${isEliminated ? 'eliminated' : ''}`}

@@ -20,7 +20,16 @@ export default function App() {
 
   if (!configured) return <div className="auth"><p className="err">Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. See README.md.</p></div>;
   if (loading) return <p className="center">Loading…</p>;
-  if (!user) return <Login />;
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<Login mode="login" />} />
+        <Route path="/signup" element={<Login mode="register" />} />
+        <Route path="/register" element={<Navigate to="/signup" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
   if (!profile) return (
     <div className="auth">
       <p className="err">{profileError || 'Could not load your profile.'}</p>
@@ -51,14 +60,17 @@ export default function App() {
       <nav>{links.map(([to, label, icon]) => <NavLink key={to} to={`/${to}`}><span aria-hidden="true">{icon}</span>{label}</NavLink>)}</nav>
       <main>
         <Routes>
+          <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/register" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/words" element={<Crud cfg={cfg.words} extra={isAdmin ? null : (r) => <WordActions word={r} />} />} />
-          <Route path="/categories" element={<Guard role="admin"><Crud cfg={cfg.categories} /></Guard>} />
-          <Route path="/lists" element={<Guard role="user"><Crud cfg={cfg.lists} /></Guard>} />
+          <Route path="/words" element={<Crud key="words" cfg={cfg.words} extra={isAdmin ? null : (r) => <WordActions word={r} />} />} />
+          <Route path="/categories" element={<Guard role="admin"><Crud key="categories" cfg={cfg.categories} /></Guard>} />
+          <Route path="/lists" element={<Guard role="user"><Crud key="word_lists" cfg={cfg.lists} /></Guard>} />
           <Route path="/lists/:id" element={<Guard role="user"><ListDetail /></Guard>} />
-          <Route path="/progress" element={<Guard role="user"><Crud cfg={cfg.progress} /></Guard>} />
+          <Route path="/progress" element={<Guard role="user"><Crud key="study_progress" cfg={cfg.progress} /></Guard>} />
           <Route path="/quiz" element={<Guard role="user"><Quiz /></Guard>} />
-          <Route path="/results" element={<Crud cfg={cfg.attempts} />} />
+          <Route path="/results" element={<Crud key="quiz_attempts" cfg={cfg.attempts} />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

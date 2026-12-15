@@ -51,7 +51,7 @@ export default function ListDetail() {
         <thead><tr><th>Word</th><th>Definition</th><th /></tr></thead>
         <tbody>
           {items.length === 0 && <tr><td colSpan="3" className="mu">No words in this list yet.</td></tr>}
-          {items.map((i) => <tr key={i.word_id}><td>{i.words.word}</td><td className="wrap">{i.words.definition}</td>
+          {items.map((i) => <tr key={i.word_id}><td>{i.words?.word}</td><td className="wrap">{i.words?.definition}</td>
             <td className="act"><button className="ghost danger" onClick={() => remove(i.word_id)}>Remove</button></td></tr>)}
         </tbody></table></div>
     </section>
